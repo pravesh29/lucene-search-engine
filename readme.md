@@ -1,49 +1,39 @@
-This directory contains code for basic search engine built on top of Lucene.
+# Lucene search engine
 
-# Objective
-Make data searchable. You can find document against some queries you're interested in. The result will be the excerpt of those queries in the documents. 
-# Data 
-An excerpt of Amazon reviews dataset; 10000 docs. We're using a subset of ARD (Amazon Kindle reviews) to index.
+A full-text search engine over 10,000 Amazon Kindle product reviews (about 50 MB), built on Apache Lucene with a small PHP web interface.
 
-# Features included: 
-* Full text search (case insensitive)
-* wild card search; ? , * --- Amazo? Kind*
-* Highlight option1. --- get text fragments the way google searches <b>Kindle</b>
-* Fuzzy search --- Kinle~1 -> search for Kindle
-* Phrase Queries --- Amazon Kindle
+## Features
 
+- Case-insensitive full-text search
+- Wildcard queries: `Amazo?`, `Kind*`
+- Fuzzy queries: `Kinle~1` finds *Kindle*
+- Phrase queries: `"Amazon Kindle"`
+- Highlighted result snippets, like a web search results page
 
-# Index Statistics
-* Size of Corpus used = ~50MB
-* Size of Index = ~5.5 MB (Binary files compressed)
+The index is about 5.5 MB for the 50 MB corpus. Results use Lucene's default scoring (TF-IDF with length normalisation).
 
-# Ranking
-Lucene Default Ranking (Combination of tf (t in d), Idf score, some more lucene's intelligent parameters like document normalization etc)
+## Layout
 
-# Technologies Used
-* Lucene
-* LAMP stack for web interface, Twitter bootstrap for UI, Jquery Ajax
+```
+src/LuceneBasic.java          builds the index from files/
+src/LuceneBasicSearch.java    runs a query passed on the command line
+src/lucene/                   indexer and search classes
+web.php                       web interface (PHP, Bootstrap, jQuery AJAX)
+files.tar                     review corpus
+Search.jar                    runnable jar with all dependencies
+```
 
+## Run it
 
-# Directory Structure
-* src/ - main code base of lucene
-     1. LuceneBasic.java - Indexer of documents
-     2. LuceneBasicSearch.java - Search process is written here. This file accepts a commandline argument which is a query for the search operation 
-* files - corpus directory
-* web.php - Web interface file
-* Search.jar -  This file has all dependencies included and is a runnable jar of our code.
+1. Unpack the corpus: `tar -xf files.tar` (creates `files/`).
+2. Run `LuceneBasic` to index the documents; this creates an `index/` directory.
+3. Run `LuceneBasicSearch` with a query as its argument, for example `"kindle battery"`.
 
-# Set up
-* Make sure that root directory contains files/ with all the documents needed for indexing.
-* Run LuceneBasic.java to index documents. This will create an index directory
-* Run LuceneBasicSearch.java to search for a query in your documents.
-* Redirect your apache root directory or create a virtual host where web.php file exists. This directory should have your index directory.
+`Search.jar` bundles the compiled code with all dependencies; `build.xml` builds it with Ant.
 
-# WebInterface 
-![Screen Shot 2016-06-29 at 03.51.36.png](https://bitbucket.org/repo/kLLkAq/images/2644792017-Screen%20Shot%202016-06-29%20at%2003.51.36.png)
+For the web interface, serve the folder that holds `web.php` and the `index/` directory with Apache and PHP.
 
+## Ideas for next steps
 
-# Future
-* This can be a good starting point of clustering reviews with some opinion words for e.g you can find a bunch of positive reviews (given some opinion words) and some negative reviews and then further mine them.
-
-* Ranking of records can be further improved (Distance between words, proximity based)
+- Proximity-based ranking
+- Grouping reviews into positive and negative clusters using opinion words
